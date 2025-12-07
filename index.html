@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Keuangan Arjun</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #9b59b6;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --sidebar-width: 250px;
+            --header-height: 70px;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-color), #1a2530);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 3px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 20px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 300;
+        }
+
+        .logo span {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 15px;
+        }
+
+        .nav-menu li {
+            margin-bottom: 5px;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 15px 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-menu i {
+            margin-right: 15px;
+            font-size: 1.2rem;
+            width: 25px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        /* Page Styles */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #e1e5eb;
+        }
+
+        .header-left h2 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .header-left p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-icon {
+            position: relative;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid var(--secondary-color);
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-header h3 {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        .card-header i {
+            font-size: 1.8rem;
+            color: var(--secondary-color);
+        }
+
+        .card-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .amount {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .change {
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .change.positive {
+            background-color: rgba(39, 174, 96, 0.1);
+            color: var(--success-color);
+        }
+
+        .change.negative {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color);
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-container h3 {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Recent Transactions */
+        .recent-transactions {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 40px;
+        }
+
+        .recent-transactions h3 {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .transactions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .transactions-table th {
+            text-align: left;
+            padding: 15px 10px;
+            border-bottom: 2px solid #f1f1f1;
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+
+        .transactions-table td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .transaction-type {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .type-income {
+            background-color: rgba(39, 174, 96, 0.1);
+            color: var(--success-color);
+        }
+
+        .type-expense {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color);
+        }
+
+        /* Page-specific styles */
+        .page-title {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .page-description {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #7f8c8d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #6c7b7d;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .help-content {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .help-section {
+            margin-bottom: 30px;
+        }
+
+        .help-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .help-section p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .help-section ul {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .help-section li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .contact-support {
+            background-color: rgba(52, 152, 219, 0.1);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #e1e5eb;
+            margin-top: 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1100px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                overflow: hidden;
+            }
+            
+            .sidebar .logo h1, .sidebar .nav-menu span {
+                display: none;
+            }
+            
+            .sidebar .nav-menu a {
+                justify-content: center;
+                padding: 15px;
+            }
+            
+            .sidebar .nav-menu i {
+                margin-right: 0;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+
+            .header-right {
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-right {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <h1>Arjun<span>Ryker</span></h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#" class="nav-link active" data-page="dashboard"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+            <li><a href="#" class="nav-link" data-page="analisis"><i class="fas fa-chart-line"></i> <span>Analisis</span></a></li>
+            <li><a href="#" class="nav-link" data-page="transaksi"><i class="fas fa-wallet"></i> <span>Transaksi</span></a></li>
+            <li><a href="#" class="nav-link" data-page="tabungan"><i class="fas fa-piggy-bank"></i> <span>Tabungan</span></a></li>
+            <li><a href="#" class="nav-link" data-page="kartu"><i class="fas fa-credit-card"></i> <span>Kartu</span></a></li>
+            <li><a href="#" class="nav-link" data-page="investasi"><i class="fas fa-chart-pie"></i> <span>Investasi</span></a></li>
+            <li><a href="#" class="nav-link" data-page="pengaturan"><i class="fas fa-cog"></i> <span>Pengaturan</span></a></li>
+            <li><a href="#" class="nav-link" data-page="bantuan"><i class="fas fa-question-circle"></i> <span>Bantuan</span></a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header>
+            <div class="header-left">
+                <h2 id="page-title">Dashboard Keuangan Arjun</h2>
+                <p id="page-description">Selamat datang, berikut adalah ringkasan keuangan Anda</p>
+            </div>
+            <div class="header-right">
+                <div class="notification-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </div>
+                <div class="user-profile">
+                    <img src="https://i.pravatar.cc/150?img=8" alt="User">
+                    <div>
+                        <h4>Arjun</h4>
+                        <p>Admin Keuangan</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <!-- Dashboard Cards -->
+            <section class="dashboard-cards">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Saldo Total</h3>
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 42.580.000</div>
+                        <div class="change positive">+12.5%</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Pendapatan Bulan Ini</h3>
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 15.200.000</div>
+                        <div class="change positive">+8.2%</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Pengeluaran Bulan Ini</h3>
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 9.750.000</div>
+                        <div class="change negative">-3.1%</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Investasi</h3>
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 18.350.000</div>
+                        <div class="change positive">+5.7%</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-section">
+                <div class="chart-container">
+                    <h3>Performa Keuangan 6 Bulan Terakhir</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="financialChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Distribusi Pengeluaran</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Transactions -->
+            <section class="recent-transactions">
+                <h3>Transaksi Terbaru</h3>
+                <table class="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>Deskripsi</th>
+                            <th>Tanggal</th>
+                            <th>Kategori</th>
+                            <th>Jumlah</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Gaji Bulanan</td>
+                            <td>15 Jun 2023</td>
+                            <td><span class="transaction-type type-income">Pendapatan</span></td>
+                            <td>Rp 12.500.000</td>
+                            <td><span class="change positive">Selesai</span></td>
+                        </tr>
+                        <tr>
+                            <td>Pembayaran Kartu Kredit</td>
+                            <td>14 Jun 2023</td>
+                            <td><span class="transaction-type type-expense">Tagihan</span></td>
+                            <td>Rp 3.250.000</td>
+                            <td><span class="change positive">Selesai</span></td>
+                        </tr>
+                        <tr>
+                            <td>Belanja Bulanan</td>
+                            <td>12 Jun 2023</td>
+                            <td><span class="transaction-type type-expense">Belanja</span></td>
+                            <td>Rp 2.100.000</td>
+                            <td><span class="change positive">Selesai</span></td>
+                        </tr>
+                        <tr>
+                            <td>Transfer ke Tabungan</td>
+                            <td>10 Jun 2023</td>
+                            <td><span class="transaction-type type-expense">Tabungan</span></td>
+                            <td>Rp 5.000.000</td>
+                            <td><span class="change positive">Selesai</span></td>
+                        </tr>
+                        <tr>
+                            <td>Bonus Projek</td>
+                            <td>5 Jun 2023</td>
+                            <td><span class="transaction-type type-income">Pendapatan</span></td>
+                            <td>Rp 2.700.000</td>
+                            <td><span class="change positive">Selesai</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+
+        <!-- Analisis Page -->
+        <div id="analisis" class="page">
+            <h1 class="page-title">Analisis Keuangan Mendalam</h1>
+            <p class="page-description">Analisis detail performa keuangan Anda dengan berbagai metrik dan visualisasi data untuk pengambilan keputusan yang lebih baik.</p>
+            
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3>Trend Pendapatan vs Pengeluaran</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="analysisChart1"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Komposisi Portofolio Investasi</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="analysisChart2"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3 style="margin-bottom: 20px;">Rekomendasi Berdasarkan Analisis</h3>
+                <div class="form-group">
+                    <p><strong>1. Optimasi Pengeluaran:</strong> Pengeluaran hiburan meningkat 15% bulan ini. Pertimbangkan untuk mengurangi anggaran hiburan sebesar 10% untuk meningkatkan tabungan.</p>
+                    <p><strong>2. Peluang Investasi:</strong> Dengan saldo likuid yang tinggi, pertimbangkan untuk mengalokasikan 20% ke instrumen investasi jangka menengah dengan potensi return 8-12% per tahun.</p>
+                    <p><strong>3. Manajemen Utang:</strong> Rasio utang terhadap pendapatan Anda berada pada level sehat (25%). Pertahankan di bawah 30% untuk kesehatan keuangan optimal.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaksi Page -->
+        <div id="transaksi" class="page">
+            <h1 class="page-title">Manajemen Transaksi</h1>
+            <p class="page-description">Kelola semua transaksi keuangan Anda, tambah transaksi baru, dan pantau riwayat transaksi.</p>
+            
+            <div class="card" style="margin-bottom: 30px;">
+                <h3 style="margin-bottom: 20px;">Tambah Transaksi Baru</h3>
+                <form id="transactionForm">
+                    <div class="form-group">
+                        <label for="transactionType">Jenis Transaksi</label>
+                        <select id="transactionType" required>
+                            <option value="">Pilih Jenis</option>
+                            <option value="income">Pendapatan</option>
+                            <option value="expense">Pengeluaran</option>
+                            <option value="transfer">Transfer</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="transactionAmount">Jumlah (Rp)</label>
+                        <input type="number" id="transactionAmount" min="1000" step="1000" placeholder="Masukkan jumlah" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="transactionCategory">Kategori</label>
+                        <select id="transactionCategory" required>
+                            <option value="">Pilih Kategori</option>
+                            <option value="salary">Gaji</option>
+                            <option value="freelance">Freelance</option>
+                            <option value="investment">Investasi</option>
+                            <option value="shopping">Belanja</option>
+                            <option value="bills">Tagihan</option>
+                            <option value="food">Makanan</option>
+                            <option value="transport">Transportasi</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="transactionDescription">Deskripsi</label>
+                        <input type="text" id="transactionDescription" placeholder="Deskripsi transaksi" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="transactionDate">Tanggal Transaksi</label>
+                        <input type="date" id="transactionDate" required>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button type="submit" class="btn">Simpan Transaksi</button>
+                        <button type="reset" class="btn btn-secondary">Reset Form</button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="recent-transactions">
+                <h3>Riwayat Transaksi</h3>
+                <table class="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>Deskripsi</th>
+                            <th>Tanggal</th>
+                            <th>Kategori</th>
+                            <th>Jenis</th>
+                            <th>Jumlah</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionHistory">
+                        <!-- Transaksi akan ditambahkan via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tabungan Page -->
+        <div id="tabungan" class="page">
+            <h1 class="page-title">Manajemen Tabungan</h1>
+            <p class="page-description">Kelola tabungan dan tujuan keuangan Anda. Pantau progres tabungan dan atur target menabung.</p>
+            
+            <div class="dashboard-cards">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Tabungan Darurat</h3>
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 12.500.000</div>
+                        <div class="change positive">85%</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">Target: Rp 15.000.000</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Tabungan Liburan</h3>
+                        <i class="fas fa-umbrella-beach"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 8.200.000</div>
+                        <div class="change positive">65%</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">Target: Rp 12.500.000</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Tabungan Pendidikan</h3>
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 25.000.000</div>
+                        <div class="change positive">42%</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">Target: Rp 60.000.000</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Tabungan Rumah</h3>
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 45.300.000</div>
+                        <div class="change positive">18%</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">Target: Rp 250.000.000</p>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 20px;">Tambah Target Tabungan Baru</h3>
+                <form id="savingsForm">
+                    <div class="form-group">
+                        <label for="savingsGoal">Nama Target Tabungan</label>
+                        <input type="text" id="savingsGoal" placeholder="Contoh: DP Mobil, Renovasi Rumah, dll" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="savingsTarget">Target Jumlah (Rp)</label>
+                        <input type="number" id="savingsTarget" min="1000000" step="100000" placeholder="Jumlah target" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="savingsDeadline">Target Tanggal</label>
+                        <input type="date" id="savingsDeadline" required>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button type="submit" class="btn">Tambah Target</button>
+                        <button type="reset" class="btn btn-secondary">Reset</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Kartu Page -->
+        <div id="kartu" class="page">
+            <h1 class="page-title">Manajemen Kartu</h1>
+            <p class="page-description">Kelola semua kartu kredit dan debit Anda. Pantau limit, pengeluaran, dan jatuh tempo pembayaran.</p>
+            
+            <div class="dashboard-cards">
+                <div class="card" style="background: linear-gradient(135deg, #3498db, #2c3e50); color: white;">
+                    <div class="card-header">
+                        <h3 style="color: white;">Kartu Kredit Platinum</h3>
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount" style="color: white;">Rp 8.250.000</div>
+                        <div class="change">Limit: Rp 25.000.000</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">Jatuh Tempo: 25 Juni 2023</p>
+                </div>
+                
+                <div class="card" style="background: linear-gradient(135deg, #9b59b6, #3498db); color: white;">
+                    <div class="card-header">
+                        <h3 style="color: white;">Kartu Debit Prioritas</h3>
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount" style="color: white;">Rp 15.300.000</div>
+                        <div class="change">Saldo Tersedia</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">Terakhir digunakan: 15 Jun 2023</p>
+                </div>
+                
+                <div class="card" style="background: linear-gradient(135deg, #27ae60, #3498db); color: white;">
+                    <div class="card-header">
+                        <h3 style="color: white;">Kartu Kredit Gold</h3>
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount" style="color: white;">Rp 3.100.000</div>
+                        <div class="change">Limit: Rp 15.000.000</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">Jatuh Tempo: 28 Juni 2023</p>
+                </div>
+                
+                <div class="card" style="background: linear-gradient(135deg, #e74c3c, #f39c12); color: white;">
+                    <div class="card-header">
+                        <h3 style="color: white;">Kartu Investasi</h3>
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount" style="color: white;">Rp 18.350.000</div>
+                        <div class="change">Nilai Portofolio</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">Return: +5.7% (YTD)</p>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 20px;">Tambah Kartu Baru</h3>
+                <form id="cardForm">
+                    <div class="form-group">
+                        <label for="cardType">Jenis Kartu</label>
+                        <select id="cardType" required>
+                            <option value="">Pilih Jenis Kartu</option>
+                            <option value="credit">Kartu Kredit</option>
+                            <option value="debit">Kartu Debit</option>
+                            <option value="prepaid">Kartu Prabayar</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cardBank">Nama Bank</label>
+                        <input type="text" id="cardBank" placeholder="Nama bank penerbit" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cardNumber">Nomor Kartu (4 digit terakhir)</label>
+                        <input type="text" id="cardNumber" maxlength="4" placeholder="XXXX" required>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button type="submit" class="btn">Tambah Kartu</button>
+                        <button type="reset" class="btn btn-secondary">Reset</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Investasi Page -->
+        <div id="investasi" class="page">
+            <h1 class="page-title">Portofolio Investasi</h1>
+            <p class="page-description">Kelola dan pantau portofolio investasi Anda. Analisis performa dan diversifikasi aset.</p>
+            
+            <div class="chart-container">
+                <h3>Distribusi Portofolio Investasi</h3>
+                <div class="chart-wrapper">
+                    <canvas id="investmentChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="dashboard-cards" style="margin-top: 30px;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Saham</h3>
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 8.500.000</div>
+                        <div class="change positive">+12.3%</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">45% dari portofolio</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Reksadana</h3>
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 5.200.000</div>
+                        <div class="change positive">+7.8%</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">28% dari portofolio</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Obligasi</h3>
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 3.100.000</div>
+                        <div class="change positive">+4.2%</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">17% dari portofolio</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Emas</h3>
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="amount">Rp 1.550.000</div>
+                        <div class="change negative">-1.5%</div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">10% dari portofolio</p>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 20px;">Rekomendasi Investasi</h3>
+                <div class="form-group">
+                    <p><strong>1. Diversifikasi:</strong> Portofolio Anda sudah cukup terdiversifikasi. Pertahankan rasio saat ini.</p>
+                    <p><strong>2. Rebalancing:</strong> Pertimbangkan rebalancing portofolio dengan mengurangi 5% dari saham dan menambah ke reksadana pasar uang.</p>
+                    <p><strong>3. Investasi Rutin:</strong> Tambah investasi rutin bulanan sebesar 10% dari pendapatan untuk memanfaatkan dollar-cost averaging.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pengaturan Page -->
+        <div id="pengaturan" class="page">
+            <h1 class="page-title">Pengaturan Akun</h1>
+            <p class="page-description">Kelola pengaturan akun, preferensi, dan notifikasi keuangan Anda.</p>
+            
+            <div class="card">
+                <h3 style="margin-bottom: 20px;">Profil Pengguna</h3>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label for="userName">Nama Lengkap</label>
+                        <input type="text" id="userName" value="Maya Indah" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userEmail">Email</label>
+                        <input type="email" id="userEmail" value="maya.indah@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userPhone">Nomor Telepon</label>
+                        <input type="tel" id="userPhone" value="081234567890" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userCurrency">Mata Uang Default</label>
+                        <select id="userCurrency" required>
+                            <option value="IDR" selected>Rupiah (IDR)</option>
+                            <option value="USD">Dolar AS (USD)</option>
+                            <option value="EUR">Euro (EUR)</option>
+                            <option value="SGD">Dolar Singapura (SGD)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button type="submit" class="btn">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="card" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 20px;">Pengaturan Notifikasi</h3>
+                <form id="notificationForm">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="notifTransaction" checked> Notifikasi transaksi baru
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="notifBill" checked> Pengingat tagihan
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="notifInvestment" checked> Update investasi
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="notifReport" checked> Laporan keuangan mingguan
+                        </label>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button type="submit" class="btn">Simpan Preferensi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Bantuan Page -->
+        <div id="bantuan" class="page">
+            <h1 class="page-title">Pusat Bantuan</h1>
+            <p class="page-description">Temukan jawaban untuk pertanyaan umum atau hubungi tim dukungan kami.</p>
+            
+            <div class="help-content">
+                <div class="help-section">
+                    <h3><i class="fas fa-question-circle" style="color: var(--secondary-color); margin-right: 10px;"></i> FAQ (Pertanyaan Umum)</h3>
+                    <div class="form-group">
+                        <p><strong>Q: Bagaimana cara menambah transaksi baru?</strong></p>
+                        <p>A: Pergi ke halaman "Transaksi" dan klik tombol "Tambah Transaksi Baru". Isi form yang tersedia dan klik "Simpan".</p>
+                        
+                        <p><strong>Q: Apakah data keuangan saya aman?</strong></p>
+                        <p>A: Ya, kami menggunakan enkripsi end-to-end dan protokol keuangan tingkat tinggi untuk melindungi data Anda.</p>
+                        
+                        <p><strong>Q: Bagaimana cara mengatur target tabungan?</strong></p>
+                        <p>A: Buka halaman "Tabungan", scroll ke bawah, dan isi form "Tambah Target Tabungan Baru".</p>
+                        
+                        <p><strong>Q: Bisakah saya mengunduh laporan keuangan?</strong></p>
+                        <p>A: Fitur ekspor laporan dalam format PDF dan Excel akan tersedia dalam pembaruan berikutnya.</p>
+                    </div>
+                </div>
+                
+                <div class="help-section">
+                    <h3><i class="fas fa-book" style="color: var(--secondary-color); margin-right: 10px;"></i> Panduan Cepat</h3>
+                    <ul>
+                        <li>Dashboard: Ringkasan keuangan Anda dengan grafik dan statistik</li>
+                        <li>Analisis: Laporan mendalam dan rekomendasi keuangan</li>
+                        <li>Transaksi: Kelola pemasukan dan pengeluaran</li>
+                        <li>Tabungan: Atur dan pantau target tabungan</li>
+                        <li>Kartu: Kelola kartu kredit dan debit</li>
+                        <li>Investasi: Pantau portofolio investasi</li>
+                        <li>Pengaturan: Personalisasi akun Anda</li>
+                    </ul>
+                </div>
+                
+                <div class="contact-support">
+                    <h3><i class="fas fa-headset" style="color: var(--secondary-color); margin-right: 10px;"></i> Hubungi Dukungan</h3>
+                    <p>Jika Anda tidak menemukan jawaban yang Anda cari, tim dukungan kami siap membantu:</p>
+                    <p><strong>Email:</strong> support@findash.id</p>
+                    <p><strong>Telepon:</strong> (021) 1234-5678</p>
+                    <p><strong>Jam Operasional:</strong> Senin-Jumat, 08:00-17:00 WIB</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2023 ARJUN. Dashboard Keuangan Elegant. Data diperbarui secara real-time.</p>
+        </footer>
+    </main>
+
+    <script>
+        // Inisialisasi variabel global untuk chart
+        let financialChart, expenseChart, analysisChart1, analysisChart2, investmentChart;
+        
+        // Fungsi untuk mengganti halaman
+        function switchPage(pageId) {
+            // Sembunyikan semua halaman
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Tampilkan halaman yang dipilih
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update judul halaman
+            const pageTitles = {
+                'dashboard': 'Dashboard Keuangan',
+                'analisis': 'Analisis Keuangan',
+                'transaksi': 'Manajemen Transaksi',
+                'tabungan': 'Manajemen Tabungan',
+                'kartu': 'Manajemen Kartu',
+                'investasi': 'Portofolio Investasi',
+                'pengaturan': 'Pengaturan Akun',
+                'bantuan': 'Pusat Bantuan'
+            };
+            
+            const pageDescriptions = {
+                'dashboard': 'Selamat datang, berikut adalah ringkasan keuangan Anda',
+                'analisis': 'Analisis detail performa keuangan Anda dengan berbagai metrik dan visualisasi data',
+                'transaksi': 'Kelola semua transaksi keuangan Anda, tambah transaksi baru, dan pantau riwayat transaksi',
+                'tabungan': 'Kelola tabungan dan tujuan keuangan Anda. Pantau progres tabungan dan atur target menabung',
+                'kartu': 'Kelola semua kartu kredit dan debit Anda. Pantau limit, pengeluaran, dan jatuh tempo pembayaran',
+                'investasi': 'Kelola dan pantau portofolio investasi Anda. Analisis performa dan diversifikasi aset',
+                'pengaturan': 'Kelola pengaturan akun, preferensi, dan notifikasi keuangan Anda',
+                'bantuan': 'Temukan jawaban untuk pertanyaan umum atau hubungi tim dukungan kami'
+            };
+            
+            document.getElementById('page-title').textContent = pageTitles[pageId];
+            document.getElementById('page-description').textContent = pageDescriptions[pageId];
+            
+            // Update status aktif di sidebar
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+            
+            // Inisialisasi chart jika diperlukan
+            if (pageId === 'dashboard' && !financialChart) {
+                initializeDashboardCharts();
+            } else if (pageId === 'analisis' && !analysisChart1) {
+                initializeAnalysisCharts();
+            } else if (pageId === 'investasi' && !investmentChart) {
+                initializeInvestmentChart();
+            }
+        }
+        
+        // Inisialisasi chart untuk dashboard
+        function initializeDashboardCharts() {
+            // Chart untuk Performa Keuangan 6 Bulan Terakhir
+            const financialCtx = document.getElementById('financialChart').getContext('2d');
+            financialChart = new Chart(financialCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                    datasets: [
+                        {
+                            label: 'Pendapatan',
+                            data: [12, 14, 13, 15, 14, 15.2],
+                            borderColor: '#27ae60',
+                            backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Pengeluaran',
+                            data: [8, 9, 8.5, 9.5, 9.2, 9.75],
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 12
+                                },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += 'Rp ' + (context.raw * 1000000).toLocaleString('id-ID');
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'Rp ' + (value * 1000000).toLocaleString('id-ID');
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart untuk Distribusi Pengeluaran
+            const expenseCtx = document.getElementById('expenseChart').getContext('2d');
+            expenseChart = new Chart(expenseCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tagihan', 'Belanja', 'Hiburan', 'Transportasi', 'Kesehatan', 'Lainnya'],
+                    datasets: [{
+                        data: [30, 25, 15, 12, 10, 8],
+                        backgroundColor: [
+                            '#3498db',
+                            '#9b59b6',
+                            '#f39c12',
+                            '#27ae60',
+                            '#e74c3c',
+                            '#95a5a6'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                font: {
+                                    size: 12
+                                },
+                                padding: 15,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${percentage}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Inisialisasi chart untuk analisis
+        function initializeAnalysisCharts() {
+            // Chart untuk Trend Pendapatan vs Pengeluaran
+            const analysisCtx1 = document.getElementById('analysisChart1').getContext('2d');
+            analysisChart1 = new Chart(analysisCtx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                    datasets: [
+                        {
+                            label: 'Pendapatan',
+                            data: [12, 14, 13, 15, 14, 15.2],
+                            backgroundColor: '#27ae60',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Pengeluaran',
+                            data: [8, 9, 8.5, 9.5, 9.2, 9.75],
+                            backgroundColor: '#e74c3c',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'Rp ' + (value * 1000000).toLocaleString('id-ID');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart untuk Komposisi Portofolio Investasi
+            const analysisCtx2 = document.getElementById('analysisChart2').getContext('2d');
+            analysisChart2 = new Chart(analysisCtx2, {
+                type: 'polarArea',
+                data: {
+                    labels: ['Saham', 'Reksadana', 'Obligasi', 'Emas', 'Deposito'],
+                    datasets: [{
+                        data: [45, 28, 17, 10, 20],
+                        backgroundColor: [
+                            '#3498db',
+                            '#9b59b6',
+                            '#27ae60',
+                            '#f39c12',
+                            '#e74c3c'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Inisialisasi chart untuk investasi
+        function initializeInvestmentChart() {
+            const investmentCtx = document.getElementById('investmentChart').getContext('2d');
+            investmentChart = new Chart(investmentCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Saham', 'Reksadana', 'Obligasi', 'Emas'],
+                    datasets: [{
+                        data: [45, 28, 17, 10],
+                        backgroundColor: [
+                            '#3498db',
+                            '#9b59b6',
+                            '#27ae60',
+                            '#f39c12'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 20
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    return `${label}: ${value}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Fungsi untuk menambah transaksi baru
+        function addTransaction(transaction) {
+            const tableBody = document.getElementById('transactionHistory');
+            const row = document.createElement('tr');
+            
+            const typeClass = transaction.type === 'income' ? 'type-income' : 'type-expense';
+            const typeText = transaction.type === 'income' ? 'Pendapatan' : 'Pengeluaran';
+            
+            row.innerHTML = `
+                <td>${transaction.description}</td>
+                <td>${transaction.date}</td>
+                <td>${transaction.category}</td>
+                <td><span class="transaction-type ${typeClass}">${typeText}</span></td>
+                <td>Rp ${parseInt(transaction.amount).toLocaleString('id-ID')}</td>
+            `;
+            
+            tableBody.insertBefore(row, tableBody.firstChild);
+            
+            // Tampilkan notifikasi
+            showNotification(`Transaksi "${transaction.description}" berhasil ditambahkan`, 'success');
+        }
+        
+        // Fungsi untuk menampilkan notifikasi
+        function showNotification(message, type = 'info') {
+            // Buat elemen notifikasi
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background-color: ${type === 'success' ? '#27ae60' : type === 'error' ? '#e74c3c' : '#3498db'};
+                color: white;
+                border-radius: 8px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+                animation: slideIn 0.3s, fadeOut 0.3s 2.7s;
+                max-width: 300px;
+            `;
+            
+            // Tambahkan style animasi
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes fadeOut {
+                    from { opacity: 1; }
+                    to { opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Hapus notifikasi setelah 3 detik
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+        }
+        
+        // Event listener untuk navigasi sidebar
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const pageId = this.getAttribute('data-page');
+                switchPage(pageId);
+            });
+        });
+        
+        // Event listener untuk form transaksi
+        document.getElementById('transactionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const transaction = {
+                type: document.getElementById('transactionType').value,
+                amount: document.getElementById('transactionAmount').value,
+                category: document.getElementById('transactionCategory').value,
+                description: document.getElementById('transactionDescription').value,
+                date: document.getElementById('transactionDate').value || new Date().toISOString().split('T')[0]
+            };
+            
+            addTransaction(transaction);
+            this.reset();
+        });
+        
+        // Event listener untuk form tabungan
+        document.getElementById('savingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const goal = document.getElementById('savingsGoal').value;
+            const target = document.getElementById('savingsTarget').value;
+            const deadline = document.getElementById('savingsDeadline').value;
+            
+            showNotification(`Target tabungan "${goal}" berhasil ditambahkan`, 'success');
+            this.reset();
+        });
+        
+        // Event listener untuk form kartu
+        document.getElementById('cardForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const cardType = document.getElementById('cardType').value;
+            const bank = document.getElementById('cardBank').value;
+            const cardNumber = document.getElementById('cardNumber').value;
+            
+            showNotification(`Kartu dari ${bank} berhasil ditambahkan`, 'success');
+            this.reset();
+        });
+        
+        // Event listener untuk form profil
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showNotification('Profil berhasil diperbarui', 'success');
+        });
+        
+        // Event listener untuk form notifikasi
+        document.getElementById('notificationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showNotification('Preferensi notifikasi berhasil disimpan', 'success');
+        });
+        
+        // Event listener untuk ikon notifikasi
+        document.querySelector('.notification-icon').addEventListener('click', function() {
+            showNotification('Anda memiliki 3 notifikasi belum dibaca', 'info');
+        });
+        
+        // Inisialisasi dashboard saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set tanggal default untuk form
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('transactionDate').value = today;
+            
+            // Inisialisasi chart untuk dashboard
+            initializeDashboardCharts();
+            
+            // Tambahkan beberapa transaksi contoh ke riwayat
+            const sampleTransactions = [
+                {type: 'income', amount: '12500000', category: 'Gaji', description: 'Gaji Bulanan', date: '2023-06-15'},
+                {type: 'expense', amount: '3250000', category: 'Tagihan', description: 'Pembayaran Kartu Kredit', date: '2023-06-14'},
+                {type: 'expense', amount: '2100000', category: 'Belanja', description: 'Belanja Bulanan', date: '2023-06-12'},
+            ];
+            
+            sampleTransactions.forEach(transaction => {
+                addTransaction(transaction);
+            });
+        });
+        
+        // Menambahkan efek interaktif pada kartu dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.card')) {
+                    const card = e.target.closest('.card');
+                    card.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        card.style.transform = '';
+                    }, 150);
+                }
+            });
+        });
+
+        // Update waktu terakhir akses
+        function updateLastAccess() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('page-description').textContent = 
+                `Terakhir diakses: ${now.toLocaleDateString('id-ID', options)}`;
+        }
+
+        // Panggil fungsi update waktu setiap menit
+        setInterval(updateLastAccess, 60000);
+        updateLastAccess();
+    </script>
+</body>
+</html>
